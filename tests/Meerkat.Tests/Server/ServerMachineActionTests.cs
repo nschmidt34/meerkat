@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Meerkat.Abstractions;
+using Meerkat.Ssh;
 using Meerkat.Tests.Docker;
 using Meerkat.Widgets.Server.Monitoring;
 using Meerkat.Widgets.Server.Settings;
