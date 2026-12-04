@@ -60,6 +60,17 @@ public sealed class ServerMachineUse
     /// <summary>The machine is expected to be off at times: not reaching it then is no problem.</summary>
     public bool MayBeOff { get; set; }
 
+    /// <summary>
+    /// Entered while an earlier build of this widget woke machines itself. It does not read this, but writes it
+    /// back as it was, so that the Wake-on-LAN plugin can still take it over.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MacAddress { get; set; }
+
+    /// <summary>Kept like <see cref="MacAddress"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BroadcastAddress { get; set; }
+
     /// <summary>The user's own entries in the context menu of the machine.</summary>
     public List<ServerMenuEntry> MenuEntries { get; set; } = [];
 }

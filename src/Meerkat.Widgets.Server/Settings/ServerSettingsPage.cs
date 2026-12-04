@@ -114,6 +114,10 @@ public sealed partial class ServerMachineOptionViewModel : ObservableObject
         DiskErrorPercent = DiskErrorPercent,
         IsPaused = IsPaused,
         MayBeOff = MayBeOff,
+
+        // Not edited here, but not to be lost.
+        MacAddress = _use.MacAddress,
+        BroadcastAddress = _use.BroadcastAddress,
         MenuEntries = _use.MenuEntries,
     };
 

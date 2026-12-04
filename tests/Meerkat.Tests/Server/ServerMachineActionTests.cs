@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Meerkat.Abstractions;
 using Meerkat.Tests.Docker;
 using Meerkat.Widgets.Server.Monitoring;
@@ -273,6 +274,28 @@ public class ServerMachineActionTests
         await viewModel.StopAsync();
 
         Assert.False(_offered.HasListeners);
+    }
+
+    [Fact]
+    public void AddressesAnotherWidgetTakesOver_SurviveEverythingTheWidgetStores()
+    {
+        var store = new InMemoryWidgetSettingsStore();
+        store.Save("server", new ServerWidgetSettings
+        {
+            Machines = [new() { MachineId = "nas", MacAddress = "aa:bb:cc:dd:ee:ff", BroadcastAddress = "10.0.0.255" }, new() { MachineId = "den" }],
+        });
+        var source = new ServerSettingsSource(store);
+
+        source.Save();
+        var page = new ServerSettingsPageViewModel(source.Current, [new SshMachine { Id = "nas", Address = "nas" }, new SshMachine { Id = "den", Address = "den" }]);
+        page.Machines[0].MayBeOff = true;
+        source.Update(page.ToSettings());
+
+        var stored = store.Load<ServerWidgetSettings>("server").Machines;
+        Assert.Equal(("aa:bb:cc:dd:ee:ff", "10.0.0.255"), (stored[0].MacAddress, stored[0].BroadcastAddress));
+
+        // A machine without them does not get empty entries in the settings file.
+        Assert.DoesNotContain("MacAddress", JsonSerializer.Serialize(stored[1]));
     }
 
     private WidgetMachineAction Action(
