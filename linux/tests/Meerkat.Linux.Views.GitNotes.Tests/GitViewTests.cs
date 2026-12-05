@@ -105,6 +105,45 @@ public sealed class GitViewTests
     });
 
     [Fact]
+    public Task AFailedSchedule_MarksItsTabAndOneThatIsOffIsNotDrawnAsFailed() => Run(() =>
+    {
+        var provider = _factory.Providers[GitProviderKind.GitLab];
+        var now = DateTimeOffset.Now;
+        var failed = new PipelineRun(Project, "5", "#5", "main", null, PipelineStatus.Failed, now, now, "https://example.com/5");
+        provider.Schedules.Add(new PipelineSchedule(Project, "1", "Nightly", "main", true, null, failed, "https://example.com/s"));
+        provider.Schedules.Add(new PipelineSchedule(Project, "2", "Old import", "main", false, null, failed with { Id = "4" }, "https://example.com/s"));
+        var (window, view, model) = ShowWidget();
+        var tab = view.Visible<Button>().Where(button => button.Classes.Contains("tab")).Last();
+
+        Assert.Contains("attention", tab.Classes);
+        window.Click(tab);
+        Assert.Equal(GitTab.Schedules, model.SelectedTab);
+
+        var list = view.FindControl<ScrollViewer>("ScheduleList")!;
+        var badges = list.Visible<Grid>().Where(grid => grid.Classes.Contains("badge"));
+        var states = list.Visible<TextBlock>().Where(text => text.Classes.Contains("statusText"));
+        Assert.Equal([true, false], badges.Select(badge => badge.Classes.Contains("failed")));
+        Assert.Equal([false, true], badges.Select(badge => badge.Classes.Contains("canceled")));
+        Assert.Equal([true, false], states.Select(state => state.Classes.Contains("failed")));
+        Assert.Contains(list.Visible<TextBlock>(), text => text.Text == "main · inactive");
+    });
+
+    [Fact]
+    public Task AFailureOfAMergedBranch_IsAPlainGreyLine() => Run(() =>
+    {
+        var now = DateTimeOffset.Now;
+        _factory.Providers[GitProviderKind.GitLab].Runs.Add(
+            new PipelineRun(Project, "9", "#9", "fix", null, PipelineStatus.Failed, now, now, "https://example.com/9") { IsMerged = true });
+        var (_, view, _) = ShowWidget();
+        var list = view.FindControl<ScrollViewer>("PipelineList")!;
+
+        // Only the failure of the open branch has its card with the buttons.
+        Assert.Single(list.Visible<Button>(), button => Equals(button.Content, "Retry"));
+        var state = list.Visible<TextBlock>().Single(text => text.Text == "failed · merged");
+        Assert.DoesNotContain("failed", state.Classes);
+    });
+
+    [Fact]
     public Task AFailure_ShowsItsCardAndGreysTheDataOut() => Run(() =>
     {
         var (window, view, model) = ShowWidget();
