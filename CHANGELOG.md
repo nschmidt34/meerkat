@@ -35,6 +35,14 @@ The section of a version becomes the text of its GitHub release and is what Meer
   offers such actions needs this version of Meerkat.
 - Server on Windows: right-clicking the card of a machine opens its menu, with your own menu
   entries and what other widgets offer; questions and results are shown below the card.
+- Git widget: servers behind Cloudflare Access. A connection can have the client id and client secret
+  of a service token, which are sent along with every request to its server. The secret is kept where
+  the access token is and belongs to the host and port it was entered for.
+- Linux: the Git settings have fields for the client id and the client secret of Cloudflare Access.
+- Linux: instead of the floating status bar Meerkat can show a button at the right edge of the desktop
+  (Settings, General, "Show as"; `StatusDisplay` in the settings file). It appears when the pointer
+  rests at that edge, carries a dot when something needs attention, and opens the panel when pointed at
+  or clicked. As no cards appear in this mode, new alerts are announced as desktop notifications.
 
 ### Fixed
 
